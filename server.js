@@ -5,9 +5,16 @@ require('dotenv').config();
 
 console.log('Zoho user:', process.env.ZOHO_USER);
 
-
 const app = express();
-app.use(cors());
+
+// ✅ Explicit CORS configuration
+const corsOptions = {
+  origin: ["http://localhost:5173", "https://rolud-frontend.vercel.app"],
+  methods: ["GET", "POST"],
+  allowedHeaders: ["Content-Type"]
+};
+app.use(cors(corsOptions));
+
 app.use(express.json());
 
 app.post('/api/send', async (req, res) => {
@@ -24,14 +31,13 @@ app.post('/api/send', async (req, res) => {
   });
 
   try {
-   await transporter.sendMail({
-  from: process.env.ZOHO_USER,   // must be your Zoho mailbox
-  to: process.env.ZOHO_USER,     // send to yourself
-  replyTo: email,                // customer’s email
-  subject: `ROLUD Contact: ${subject}`,
-  text: `Name: ${name}\nEmail: ${email}\n\n${message}`
-});
-
+    await transporter.sendMail({
+      from: process.env.ZOHO_USER,   // must match Zoho mailbox
+      to: process.env.ZOHO_USER,     // send to yourself
+      replyTo: email,                // customer’s email
+      subject: `ROLUD Contact: ${subject}`,
+      text: `Name: ${name}\nEmail: ${email}\n\n${message}`
+    });
 
     res.status(200).json({ success: true });
   } catch (err) {
